@@ -5,7 +5,8 @@ import type { TSwipeCoordinates } from "../types";
 
 export const defineSwipeDirection = ({currentCoordinate, lastCoordinate}:TSwipeCoordinates)=>{
     if(lastCoordinate === null) return;
-    
+    console.log('currentCoordinate', currentCoordinate)
+     console.log('lastCoordinate', lastCoordinate)
     if(currentCoordinate > lastCoordinate) {
       return 'right'
     }
@@ -24,6 +25,7 @@ export const doSwipeBetweenTwoDots = (
     //  после запомининия координаты в вычисляем разницу координат начальной точки  и текущей 
     // чтобы понять надо ли делать свайп
     const differencePositions = lastCoordinate - currentCoordinate;
+   
     let isUpdatelastCoordinate: boolean = false;
 
     if (differencePositions > threshold) {

@@ -19,7 +19,8 @@ import { doSwipeBetweenTwoDots, defineEdgePosition, recordCoordinateFirstTouch, 
 //  3. при зажатии у края не учтено в какую стороу мы свайп делаем  учтено 
 // - необходимо обработать случай если в прелделах краямы свайпаем в противоположную сторону
 // => необходима работа над разницей точек
-
+// 4. создать сторис под слайдеры - разные версии и выпилить тестовые данные  его из приложения 
+// 5. 
 type ArgsForInteractions = {
   // автоплей
   pauseAutoPlay: () => void;
@@ -94,14 +95,14 @@ useEffect(()=>{
   intervalRef.current = setInterval(()=>{
        console.log('startInterval');
      if( backRef.current && directionTo === 'right'){
-      // console.log('right')
+      console.log('right')
       backRef.current();
       
      }
      if(forwardRef.current && directionTo == 'left'){
       forwardRef.current();
       
-      // console.log('left')
+      console.log('left')
      }  
   }, 600);
 };
@@ -230,22 +231,42 @@ if(swiping && startXRef.current!==null) {
     // const differencePositions = lastCoordinate - currentCoordinate;
     //  определяем 2 точки касания:
         const currentDot = e.clientX;
+        // ошибка здесь координата не обновляе
         const firstDot = startXRef.current;
    const directionTouch =  defineSwipeDirection({currentCoordinate:currentDot,lastCoordinate:firstDot })
    console.log("directionTouch", directionTouch)
  if (edgePosition.isNearLeftEdge && directionTouch === 'left') {
  
     startEdgeInterval('left');
+    //  обновление первого касания
+     startXRef.current = currentDot
   } else if (edgePosition.isNearRightEdge && directionTouch === 'right') {
     startEdgeInterval('right');
-  } else {
+    //  обновление первого касания
+     startXRef.current = currentDot
+  } 
+  // else if (!edgePosition.isNearLeftEdge && directionTouch === 'left') {
+  //       // в любом др случае нам этот таймер не нужен при данном событии
+  //   //  те пока указатель не в краевое зоне ленту крутить не надо
+  //   stopEdgeInterval();
+  //   //  работает обычный свайп между двумя точками
+  //   handleTouchSwipe(e);
+  // }
+  // else if (!edgePosition.isNearRightEdge && directionTouch === 'right')  {
+  // // в любом др случае нам этот таймер не нужен при данном событии
+  //   //  те пока указатель не в краевое зоне ленту крутить не надо
+  //   stopEdgeInterval();
+  //   //  работает обычный свайп между двумя точками
+  //   handleTouchSwipe(e);
+  // }
+  else {
     // в любом др случае нам этот таймер не нужен при данном событии
     //  те пока указатель не в краевое зоне ленту крутить не надо
     stopEdgeInterval();
-    //  работает обычный свайп
+    //  работает обычный свайп между двумя точками
     handleTouchSwipe(e);
   }
-
+  
    
   } 
 
