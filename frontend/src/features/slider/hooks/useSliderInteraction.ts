@@ -12,6 +12,8 @@ import {useControlInterval} from './useControlInterval';
 // 2. код слишком сцеплен:
 //  - разделение кода на утилиты и кастомные хуки
 // - useControlInterval добавить в хук useAutoPlay
+// https://claude.ai/chat/f77c9f2f-051a-4f50-a1e9-b662f0376b50 прочти и исправь ошибку
+// оберни завимисомти хука useControlInterval в useCallback
 //  - необходиморазделение устройств
 //  - разделение обычного свайпа и свайпа у края, который реализован через интервал
 //  - выделение отделльно типизации
@@ -56,7 +58,7 @@ const startXRef = useRef<number | null>(null);
 //  работа с таймером для повторения перемещенияленты слайдера
 //  призажатии у края слайдера
 
-const ctrlIntervEdgeChangeSlide =useControlInterval({callback:forwardCallback, altCallback:backCallback })
+const ctrlIntervEdgeChangeSlide = useControlInterval({callback:forwardCallback, altCallback:backCallback })
 
 const startEdgeInterval = ctrlIntervEdgeChangeSlide.runInterval;
 const stopEdgeInterval = ctrlIntervEdgeChangeSlide.stopInterval;
