@@ -14,10 +14,7 @@ import { doSwipeBetweenTwoDots, defineEdgePosition, recordCoordinateFirstTouch, 
 //  - необходиморазделение устройств
 //  - разделение обычного свайпа и свайпа у края, который реализован через интервал
 //  - выделение отделльно типизации
-//  - сделать left и right контстантами
 //  - изучить случае остановки таймера 
-//  3. при зажатии у края не учтено в какую стороу мы свайп делаем  учтено 
-// - необходимо обработать случай если в прелделах краямы свайпаем в противоположную сторону
 // => необходима работа над разницей точек
 // 4. создать сторис под слайдеры - разные версии и выпилить тестовые данные  его из приложения 
 // 5. 
@@ -37,6 +34,11 @@ const TOUCH_POINTER_TYPES = ["touch", "pen"];
 const ALL_POINTER_TYPES = [...POINTER_TYPE_MOUSE, ...TOUCH_POINTER_TYPES];
 const SWIPE_THRESHOLD = 30;
 const ENTRY_SIZE_EDGE_SLIDER = 48;
+// выделить в типизацию:
+// направление движения слайдера
+const LEFT_DIRECTION = 'left';
+const RIGHT_DORECTION ='right';
+type TDirectionTo = typeof LEFT_DIRECTION | typeof RIGHT_DORECTION;
 
 //  настроить обработку свайпов - урбать с мышки
 export const useSliderInteractions = ({
@@ -51,7 +53,7 @@ export const useSliderInteractions = ({
 const startXRef = useRef<number | null>(null);
 
 // const edgeCallbackRef = useRef<(() => void) | null>(null);
-const edgeDirectionRef = useRef<'left' | 'right' | null>(null);
+const edgeDirectionRef = useRef<TDirectionTo | null>(null);
 
 const forwardRef = useRef<(()=>void) | null>(null);
 
@@ -80,7 +82,7 @@ useEffect(()=>{
   })
 },[forwardCallback,  backCallback])
 
-    type TDirectionTo ='left' | 'right';
+  
 
  const startEdgeInterval =(directionTo:   TDirectionTo) => {
    console.log('startEdgeInterval');
@@ -94,12 +96,12 @@ useEffect(()=>{
     edgeDirectionRef.current = directionTo
   intervalRef.current = setInterval(()=>{
        console.log('startInterval');
-     if( backRef.current && directionTo === 'right'){
+     if( backRef.current && directionTo === RIGHT_DORECTION){
       console.log('right')
       backRef.current();
       
      }
-     if(forwardRef.current && directionTo == 'left'){
+     if(forwardRef.current && directionTo == LEFT_DIRECTION){
       forwardRef.current();
       
       console.log('left')
@@ -235,30 +237,16 @@ if(swiping && startXRef.current!==null) {
         const firstDot = startXRef.current;
    const directionTouch =  defineSwipeDirection({currentCoordinate:currentDot,lastCoordinate:firstDot })
    console.log("directionTouch", directionTouch)
- if (edgePosition.isNearLeftEdge && directionTouch === 'left') {
+ if (edgePosition.isNearLeftEdge && directionTouch === LEFT_DIRECTION) {
  
     startEdgeInterval('left');
     //  обновление первого касания
      startXRef.current = currentDot
-  } else if (edgePosition.isNearRightEdge && directionTouch === 'right') {
+  } else if (edgePosition.isNearRightEdge && directionTouch === RIGHT_DORECTION) {
     startEdgeInterval('right');
     //  обновление первого касания
      startXRef.current = currentDot
   } 
-  // else if (!edgePosition.isNearLeftEdge && directionTouch === 'left') {
-  //       // в любом др случае нам этот таймер не нужен при данном событии
-  //   //  те пока указатель не в краевое зоне ленту крутить не надо
-  //   stopEdgeInterval();
-  //   //  работает обычный свайп между двумя точками
-  //   handleTouchSwipe(e);
-  // }
-  // else if (!edgePosition.isNearRightEdge && directionTouch === 'right')  {
-  // // в любом др случае нам этот таймер не нужен при данном событии
-  //   //  те пока указатель не в краевое зоне ленту крутить не надо
-  //   stopEdgeInterval();
-  //   //  работает обычный свайп между двумя точками
-  //   handleTouchSwipe(e);
-  // }
   else {
     // в любом др случае нам этот таймер не нужен при данном событии
     //  те пока указатель не в краевое зоне ленту крутить не надо
