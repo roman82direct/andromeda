@@ -1,7 +1,7 @@
-import { useEffect, useRef } from "react";
+import {  useRef } from "react";
 import { startHandleAutoPlay, stopHandleAutoPlay } from "../utils/pointersHandlers";
 import { doSwipeBetweenTwoDots, defineEdgePosition, recordCoordinateFirstTouch, defineSwipeDirection } from "../utils/swipe";
-
+import {useControlInterval} from './useControlInterval';
 // !!!!!нужен ли здесь вообще захват указателя ?
 // https://learn.javascript.ru/coordinates  изучить
 // https://chatgpt.com/c/6ad35944-1f58-83ed-86b1-a6b299828b72
@@ -11,6 +11,7 @@ import { doSwipeBetweenTwoDots, defineEdgePosition, recordCoordinateFirstTouch, 
 // 1. в слайдере перепутаны направления при работе с разными функциями
 // 2. код слишком сцеплен:
 //  - разделение кода на утилиты и кастомные хуки
+// - useControlInterval добавить в хук useAutoPlay
 //  - необходиморазделение устройств
 //  - разделение обычного свайпа и свайпа у края, который реализован через интервал
 //  - выделение отделльно типизации
@@ -38,7 +39,7 @@ const ENTRY_SIZE_EDGE_SLIDER = 48;
 // направление движения слайдера
 const LEFT_DIRECTION = 'left';
 const RIGHT_DORECTION ='right';
-type TDirectionTo = typeof LEFT_DIRECTION | typeof RIGHT_DORECTION;
+// type TDirectionTo = typeof LEFT_DIRECTION | typeof RIGHT_DORECTION;
 
 //  настроить обработку свайпов - урбать с мышки
 export const useSliderInteractions = ({
@@ -52,66 +53,13 @@ export const useSliderInteractions = ({
 //  например а нажат ли палец
 const startXRef = useRef<number | null>(null);
 
-// const edgeCallbackRef = useRef<(() => void) | null>(null);
-const edgeDirectionRef = useRef<TDirectionTo | null>(null);
+//  работа с таймером для повторения перемещенияленты слайдера
+//  призажатии у края слайдера
 
-const forwardRef = useRef<(()=>void) | null>(null);
+const ctrlIntervEdgeChangeSlide =useControlInterval({callback:forwardCallback, altCallback:backCallback })
 
-const backRef = useRef<(()=>void) | null>(null);
-
-const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);//   определяем направление движения свайпа
-
-const stopEdgeInterval = ()=>{
-      const idIntervel = intervalRef.current
-    if( idIntervel!== null){
-      clearInterval(idIntervel)
-      intervalRef.current = null
-    }
-    // сбрасываем направление
-    edgeDirectionRef.current = null;
-  }
-
-//  обновляем коллбэк чтобы не было устаревшего замыкания 
-//  //  при размонтировании очищаем таймер 
-useEffect(()=>{
-  forwardRef.current = forwardCallback
-  backRef.current =  backCallback;
-  return(()=>{
-    // в люб случае при размонтировании убираем таймер
-    //  stopEdgeInterval();
-  })
-},[forwardCallback,  backCallback])
-
-  
-
- const startEdgeInterval =(directionTo:   TDirectionTo) => {
-   console.log('startEdgeInterval');
-    //  если интервал смен слайда уже запущен  и напрвление известно и не изменилось - ничего не делаем
-    //  чтобы не плодить лишние таймеры
-    if (intervalRef.current !== null && edgeDirectionRef.current === directionTo) return;
-    //   если направление сменилось 
-    //  остановка старого предыдущего таймера направления  интервала
-    // stopEdgeInterval();
-    //  обновляем направление
-    edgeDirectionRef.current = directionTo
-  intervalRef.current = setInterval(()=>{
-       console.log('startInterval');
-     if( backRef.current && directionTo === RIGHT_DORECTION){
-      console.log('right')
-      backRef.current();
-      
-     }
-     if(forwardRef.current && directionTo == LEFT_DIRECTION){
-      forwardRef.current();
-      
-      console.log('left')
-     }  
-  }, 600);
-};
-
-
-
-
+const startEdgeInterval = ctrlIntervEdgeChangeSlide.runInterval;
+const stopEdgeInterval = ctrlIntervEdgeChangeSlide.stopInterval;
 // вынести  в утилиты
   // определить свайп это или просто тач к примеру с целью остановить ленту
   const handleTouchSwipe = (e: React.PointerEvent<HTMLElement>)=>{
