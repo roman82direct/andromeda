@@ -78,6 +78,12 @@ export type TArrow = {
 
 export type Callback = () => void;
 
+// переделать везде на этот тип
+export type THandlersDirections = {
+  goNextSlide: Callback;
+  goPrevSlide: Callback;
+};
+
 export type TSettingAutoplay = {
   runAutoPlay: Callback;
   stopAutoPlay: Callback;
@@ -119,13 +125,12 @@ export type AutoPlaySetting = Pick<
   SliderCommonSettings,
   "autoPlay" | "infiniteLoop" | "autoPlayTime"
 > & {
-  goNextSlide: () => void;
-  goPrevSlide: () => void;
+
   indexSlide: number;
   slidesArrLength: number;
   isAutoPlayState?: boolean;
   quantityShowSlides: number;
-};
+} & THandlersDirections;
 
 
 

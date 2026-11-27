@@ -1,4 +1,4 @@
-import type { TSwipeCoordinates } from "../types";
+import type { TSwipeCoordinates, THandlersDirections } from "../types";
 
 
 // !!!! Также добавьте useEffect(() => stopEdgeInterval, []), чтобы интервал очищался при размонтировании.
@@ -15,12 +15,16 @@ export const defineSwipeDirection = ({currentCoordinate, lastCoordinate}:TSwipeC
     }
 }
 
+type TSwipeData  = TSwipeCoordinates & THandlersDirections & {
+   threshold: number
+};
 
 export const doSwipeBetweenTwoDots = (
-    {currentCoordinate, lastCoordinate}:TSwipeCoordinates, 
-    forwardCallback: ()=> void,
-    backCallback: ()=> void,
-    threshold: number = 30,
+    {currentCoordinate, 
+    lastCoordinate, 
+    goNextSlide,
+    goPrevSlide,
+    threshold}:TSwipeData,
   ):boolean=>{
     //  после запомининия координаты в вычисляем разницу координат начальной точки  и текущей 
     // чтобы понять надо ли делать свайп
@@ -30,13 +34,13 @@ export const doSwipeBetweenTwoDots = (
 
     if (differencePositions > threshold) {
         // листаем вправо
-        forwardCallback();
+        goNextSlide();
         isUpdatelastCoordinate = true;
       
         // console.log('to left')
     } else if (differencePositions < - threshold) {
        
-        backCallback();
+        goPrevSlide();
        isUpdatelastCoordinate = true;
     }
 
@@ -44,7 +48,7 @@ export const doSwipeBetweenTwoDots = (
     return  isUpdatelastCoordinate
   }
 
-//  запись координаты при событии down
+//  запись координаты при событии down   должна ли утилита знать о событии ?
 
    export const recordCoordinateFirstTouch = (e: React.PointerEvent<HTMLElement>,touchPointerTypes:string[]) => {
     //  для события down 
