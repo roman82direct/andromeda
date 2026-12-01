@@ -7,7 +7,7 @@ export const usePointerAnchor = ()=>{
   const anchorRef = useRef<number | null>(null);
 
   const getCoordinate = ()=>{
-    return anchorRef.current || 0
+    return anchorRef.current
   }
 
   const setCoordinate = (value: number | null)=>{
@@ -18,15 +18,17 @@ export const usePointerAnchor = ()=>{
      anchorRef.current = null
   }
 
-  const isSet =()=>{
+  const isCheckNotNull =()=>{
     // проверка на нечисло нужна ли ?
     return anchorRef.current !== null
   }
+
+ 
 
   return {
     get: getCoordinate,
     set: setCoordinate,
     reset: resetCoordinateToNull,
-    isSet 
+    isNotNull:  isCheckNotNull,
   }
 }

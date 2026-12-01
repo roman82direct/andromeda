@@ -1,38 +1,21 @@
-import {  useRef } from "react";
+
+import { LEFT_DIRECTION, RIGHT_DORECTION, type THandlersDirections } from "../types";
 import { startHandleAutoPlay, stopHandleAutoPlay } from "../utils/pointersHandlers";
-import { doSwipeBetweenTwoDots, defineEdgePosition, recordCoordinateFirstTouch, defineSwipeDirection } from "../utils/swipe";
-import {useControlInterval} from './useControlInterval';
-// !!!!!нужен ли здесь вообще захват указателя ?
-// https://learn.javascript.ru/coordinates  изучить
-// https://chatgpt.com/c/6ad35944-1f58-83ed-86b1-a6b299828b72
-// e.currentTarget.getBoundingClientRect() !!!!
+import { defineEdgePosition, recordCoordinateFirstTouch} from "../utils/swipe";
+import { useRepeatSwipe } from "./useRepeatSwipe";
+import { useStepSwipe } from "./useStepSwipe";
 
-//  Замечания:
-// 1. в слайдере перепутаны направления при работе с разными функциями
-// 2. код слишком сцеплен:
-//  - разделение кода на утилиты и кастомные хуки  слишком много действий ? разграничить разные действия в презентере обработчкика
-// https://claude.ai/chat/f77c9f2f-051a-4f50-a1e9-b662f0376b50 прочти и исправь ошибку
+
 // оберни завимисомти хука useControlInterval в useCallback
-//  - необходиморазделение устройств если мышка то отдельно для нее кнопки
-//  - разделение обычного свайпа и свайпа у края, который реализован через интервал
-//  - выделение отделльно типизации
 
-// 4. создать сторис под слайдеры - разные версии и выпилить тестовые данные  его из приложения 
-// 5. создать тип на   {forwardCallback: () => void;
-  //  backCallback: () => void}; передлать везде в томчисле useChange slide
-  //  6.  должна ли утилита знать о событии ?
-  // doSwipe  заменить , убрать 
-  // handleTouchSwipe
 
-type ArgsForInteractions = {
+type ArgsForInteractions = THandlersDirections & {
   // автоплей
   pauseAutoPlay: () => void;
   resumeAutoPlay: () => void;
   // тумблер
   enabled: boolean;
-  //  обработка переключения слайдов
-  forwardCallback: () => void;
-  backCallback: () => void;
+
 };
 // настройки событий 
 const POINTER_TYPE_MOUSE = ["mouse"];
@@ -40,76 +23,28 @@ const TOUCH_POINTER_TYPES = ["touch", "pen"];
 const ALL_POINTER_TYPES = [...POINTER_TYPE_MOUSE, ...TOUCH_POINTER_TYPES];
 const SWIPE_THRESHOLD = 30;
 const ENTRY_SIZE_EDGE_SLIDER = 48;
-// выделить в типизацию:
-// направление движения слайдера
-// повтор -требуетсяперенос?!
-const LEFT_DIRECTION = 'left';
-const RIGHT_DORECTION ='right';
-// type TDirectionTo = typeof LEFT_DIRECTION | typeof RIGHT_DORECTION;
 
-//  настроить обработку свайпов - урбать с мышки
 export const useSliderInteractions = ({
   pauseAutoPlay,
   resumeAutoPlay,
   enabled,
-  forwardCallback,
-  backCallback,
+  goNextSlide,
+  goPrevSlide,
 }: ArgsForInteractions) => {
-// состояние для свайпов - работа с первой координатой касания
-//  например а нажат ли палец
-const startXRef = useRef<number | null>(null);
 
 
-
-//  работа с таймером для повторения перемещенияленты слайдера
-//  призажатии у края слайдера
-
-const ctrlIntervEdgeChangeSlide = useControlInterval({callback:forwardCallback, altCallback:backCallback })
-
-const startEdgeInterval = ctrlIntervEdgeChangeSlide.runInterval;
-const stopEdgeInterval = ctrlIntervEdgeChangeSlide.stopInterval;
-// вынести  в утилиты
-  // определить свайп это или просто тач к примеру с целью остановить ленту
-  const handleTouchSwipe = (e: React.PointerEvent<HTMLElement>)=>{
-    //  оставим это для move ?
-    //  если это не первый палец или реф первой координат тача отсутсвует или устройсов ввода не распознано
-    if (
-      // это не первое касание
-      !e.isPrimary ||
-      //  или палец не нажат
-      startXRef.current === null ||
-      //  защита от непредвиденных устройств напр мыши
-      !TOUCH_POINTER_TYPES.includes(e.pointerType) 
-      )
-     { 
-      // 
-      startXRef.current = null;
-      return;
-    }
-
-    // выяисляем тек горизонт позицию
-    const currentDirection = e.clientX;
-    //  считаем разницу чтобы понять нужен ли нам перелистивыние ленты слайдера вообще ?
-    const swiping = doSwipeBetweenTwoDots(
-    {
-            currentCoordinate:currentDirection,  
-            lastCoordinate:startXRef.current,
-           
-            goNextSlide: forwardCallback,
-            goPrevSlide: backCallback,
-            threshold: SWIPE_THRESHOLD 
-            }
-    )
-
-if(swiping && startXRef.current!==null) {
-  //  обновляем координату если свайп продолжается без "отпускания"
-   startXRef.current = e.clientX
-} 
+const {handleTouchSwipe,  resetStepCoordinateX,   setStepCoordinateX, getStepCoordinateX} = useStepSwipe(
+  {
+    threshold: SWIPE_THRESHOLD,
+    goNextSlide,
+    goPrevSlide,
+    pointerTypes: TOUCH_POINTER_TYPES
   }
+)
 
-  
+const {startRepeatSwipe, stopRepeatSwipe} = useRepeatSwipe({goNextSlide,goPrevSlide})
 
-  //  главные обработчики
+//  главные обработчики
   //  для мышки
   const handlePointerEnter = (e: React.PointerEvent<HTMLDivElement>) => {
     //  навели мышку на границы объекта
@@ -147,10 +82,11 @@ if(swiping && startXRef.current!==null) {
                           },enabled);
 
     //  очищаем координату первого касания
-    startXRef.current = null;
+   
+    resetStepCoordinateX();
   
     //  остановка движения лента слайдера по краю
-    stopEdgeInterval()
+    stopRepeatSwipe()
 
     
   };
@@ -162,7 +98,8 @@ if(swiping && startXRef.current!==null) {
 
     // 1. запоминаем первую координату 
     const recordingCoordinateX = recordCoordinateFirstTouch(e, TOUCH_POINTER_TYPES, );
-    startXRef.current = recordingCoordinateX
+   
+    setStepCoordinateX(recordingCoordinateX)
     // 2. остановка автоплея прикосновением - дотронулись до кокрент
     stopHandleAutoPlay(e)({
                           stopAutoPlay: pauseAutoPlay, 
@@ -177,41 +114,36 @@ if(swiping && startXRef.current!==null) {
      
 
   const edgePosition = defineEdgePosition(e, ENTRY_SIZE_EDGE_SLIDER);
-
+      
     //  защита от мыши - подумать ?? а если нам нужна будет здесь мышь длячего то ??
  // и  если палец не нажат
-  if (!TOUCH_POINTER_TYPES.includes(e.pointerType) ||
-      startXRef.current === null
+  
+ if (!TOUCH_POINTER_TYPES.includes(e.pointerType) ||
+     
+      getStepCoordinateX() === null
   
   
   ) return;
  
-    // console.log(edgePosition)
-    // const differencePositions = lastCoordinate - currentCoordinate;
-    //  определяем 2 точки касания:
-        const currentDot = e.clientX;
-        // ошибка здесь координата не обновляе
-        const firstDot = startXRef.current;
-   const directionTouch =  defineSwipeDirection({currentCoordinate:currentDot,lastCoordinate:firstDot })
-   console.log("directionTouch", directionTouch)
- if (edgePosition.isNearLeftEdge && directionTouch === LEFT_DIRECTION) {
+
+ if (edgePosition.isNearLeftEdge) {
  
-    startEdgeInterval('left');
-    //  обновление первого касания
-     startXRef.current = currentDot
-  } else if (edgePosition.isNearRightEdge && directionTouch === RIGHT_DORECTION) {
-    startEdgeInterval('right');
-    //  обновление первого касания
-     startXRef.current = currentDot
+    startRepeatSwipe(LEFT_DIRECTION);
+
+    
+  } else if (edgePosition.isNearRightEdge) {
+    startRepeatSwipe(RIGHT_DORECTION);
+    
   } 
   else {
     // в любом др случае нам этот таймер не нужен при данном событии
     //  те пока указатель не в краевое зоне ленту крутить не надо
-    stopEdgeInterval();
+    stopRepeatSwipe();
     //  работает обычный свайп между двумя точками
+
     handleTouchSwipe(e);
   }
-  
+   
    
   } 
 
@@ -222,11 +154,10 @@ if(swiping && startXRef.current!==null) {
       resumeAutoPlay();
     }
     
-    //  сбрасиываем первую координату свайпа
-    startXRef.current = null;
-
+   
+    resetStepCoordinateX()
       //  в любом непредвиденном случае остановить интервал
-    // stopEdgeInterval();
+    stopRepeatSwipe();
   };
 
   return {

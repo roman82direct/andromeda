@@ -1,17 +1,16 @@
 import { type ReactNode } from "react";
 import { useSliderInteractions } from "../../hooks/useSliderInteraction";
 import styles from "./slider-interactions.module.css";
+import type { THandlersDirections } from "../../types";
 
 type TCalback = () => void;
 
 type SliderInteractionsProps = {
   children: ReactNode;
-  autoPlayParams: {
+  autoPlayParams: THandlersDirections & {
     enabledAutoPlay: boolean;
     stopAutoPlay: TCalback;
     runAutoPlay: TCalback;
-    goNextSlide: TCalback;
-    goPrevSlide: TCalback;
   };
 };
 
@@ -30,8 +29,8 @@ export const SliderInteractions = ({
     enabled: autoPlayParams.enabledAutoPlay, // тумблер
     pauseAutoPlay: autoPlayParams.stopAutoPlay,
     resumeAutoPlay: autoPlayParams.runAutoPlay,
-    forwardCallback: () => autoPlayParams.goNextSlide(),
-    backCallback: () => autoPlayParams.goPrevSlide(),
+    goNextSlide: () => autoPlayParams.goNextSlide(),
+    goPrevSlide: () => autoPlayParams.goPrevSlide(),
   });
 
   return (

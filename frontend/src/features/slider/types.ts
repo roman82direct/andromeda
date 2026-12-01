@@ -57,8 +57,13 @@ export type TSliderAction<T> =
       payload: boolean;
     };
 
+export const LEFT_DIRECTION = 'left';
+export const RIGHT_DORECTION ='right';
+
+export type TDirectionTo = typeof LEFT_DIRECTION | typeof RIGHT_DORECTION;
+
 export type TArrow = {
-  key: "right" | "left";
+  key: TDirectionTo;
   onClick: () => void;
   icon: TIconClassCssIcon;
 };
@@ -137,6 +142,6 @@ export type AutoPlaySetting = Pick<
 
 
 export type TSwipeCoordinates = {
-  currentCoordinate:number,  
-  lastCoordinate:number
+  currentCoordinate:number | null,  
+  lastCoordinate:number | null
 }

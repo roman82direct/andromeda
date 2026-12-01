@@ -1,10 +1,7 @@
 import type { TSwipeCoordinates, THandlersDirections } from "../types";
 
-
-// !!!! Также добавьте useEffect(() => stopEdgeInterval, []), чтобы интервал очищался при размонтировании.
-
 export const defineSwipeDirection = ({currentCoordinate, lastCoordinate}:TSwipeCoordinates)=>{
-    if(lastCoordinate === null) return;
+    if(lastCoordinate === null || currentCoordinate=== null) return;
     console.log('currentCoordinate', currentCoordinate)
      console.log('lastCoordinate', lastCoordinate)
     if(currentCoordinate > lastCoordinate) {
@@ -28,6 +25,11 @@ export const doSwipeBetweenTwoDots = (
   ):boolean=>{
     //  после запомининия координаты в вычисляем разницу координат начальной точки  и текущей 
     // чтобы понять надо ли делать свайп
+    if(lastCoordinate === null || currentCoordinate=== null) {
+      console.log(false)
+      return false
+    };
+
     const differencePositions = lastCoordinate - currentCoordinate;
    
     let isUpdatelastCoordinate: boolean = false;

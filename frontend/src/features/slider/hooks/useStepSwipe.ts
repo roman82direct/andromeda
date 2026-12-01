@@ -36,6 +36,26 @@ export const useStepSwipe = (
       //  стартовая координата точки касания
       const startXAnchor = usePointerAnchor();
 
+         const resetStepCoordinateX = ()=>{
+        startXAnchor.reset();
+      }
+
+      const setStepCoordinateX = (valueX: number | null)=>{
+        
+        startXAnchor.set(valueX);
+        
+      }
+
+      const getStepCoordinateX = ()=>{
+        return startXAnchor.get()
+      }
+
+      const checkStepCoordinateXNotNull = ()=>{
+        return startXAnchor.isNotNull()
+      }
+
+    
+      
 
         // определить свайп это или просто тач к примеру с целью остановить ленту
         const handleTouchSwipe = (e: React.PointerEvent<HTMLElement>)=>{
@@ -57,10 +77,12 @@ export const useStepSwipe = (
       
           // выяисляем тек горизонт позицию
           const currentDirection = e.clientX;
+      
           //  считаем разницу чтобы понять нужен ли нам перелистивыние ленты слайдера вообще ?
           const isSwiping = doSwipeBetweenTwoDots(
             {
             currentCoordinate:currentDirection,  
+            //  А ЕСЛИПРЕДЫДУЩ КООРДИНАТЫ ДЕЙСТВИТЕЛЬНО НЕТ ?
             lastCoordinate:startXAnchor.get(),
            
             goNextSlide: goNextSlide,
@@ -76,18 +98,14 @@ export const useStepSwipe = (
         }
 
 
-      const resetCoordinateX = ()=>{
-        startXAnchor.reset();
-      }
-
-      const setCoordinateX = (valueX: number | null)=>{
-        startXAnchor.set(valueX);
-      }
+   
 
       return {
         handleTouchSwipe,
-        resetCoordinateX,
-        setCoordinateX
+        resetStepCoordinateX,
+        setStepCoordinateX,
+        getStepCoordinateX,
+        checkStepCoordinateXNotNull 
       }
  
 }

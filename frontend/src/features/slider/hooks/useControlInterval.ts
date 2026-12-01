@@ -1,8 +1,7 @@
 import { useEffect, useRef } from "react";
+import { LEFT_DIRECTION, RIGHT_DORECTION, type TDirectionTo } from "../types";
 
-const LEFT_DIRECTION = 'left';
-const RIGHT_DORECTION ='right';
-type TDirectionTo = typeof LEFT_DIRECTION | typeof RIGHT_DORECTION;
+
 type dataForInterval = {
   callback: ()=>void;
   altCallback: ()=>void;
